@@ -174,9 +174,9 @@ describe('verifyFileHash', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jimaku-test-'));
     const tmpFile = path.join(tmpDir, 'test.bin');
     fs.writeFileSync(tmpFile, 'hello world');
-    const hash = await computeFileHash(tmpFile);
-    fs.writeFileSync(tmpFile + '.sha256', hash);
     try {
+      const hash = await computeFileHash(tmpFile);
+      fs.writeFileSync(tmpFile + '.sha256', hash);
       expect(await verifyFileHash(tmpFile)).toBe(true);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });

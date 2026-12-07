@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { createRequire } from 'node:module';
 import { loadConfig, validateConfig, type Config } from '../src/config.js';
 import { configToToml } from '../src/server.js';
@@ -46,11 +46,18 @@ function makeBaseConfig(): Config {
   };
 }
 
+const tempConfigs: string[] = [];
+
 function writeTempConfig(content: string): string {
   const p = path.join(os.tmpdir(), `jimaku-translator-test-${Date.now()}.toml`);
   fs.writeFileSync(p, content);
+  tempConfigs.push(p);
   return p;
 }
+
+afterEach(() => {
+  for (const p of tempConfigs.splice(0)) fs.rmSync(p, { force: true });
+});
 
 describe('loadConfig', () => {
   it('returns defaults for missing file', () => {
@@ -65,25 +72,21 @@ describe('loadConfig', () => {
     const cfg = loadConfig(p);
     expect(cfg.obs.host).toBe('10.0.0.1');
     expect(cfg.obs.port).toBe(4455); // default
-    fs.unlinkSync(p);
   });
 
   it('rejects invalid vban port', () => {
     const p = writeTempConfig('[vban]\nport = 99999\n');
     expect(() => loadConfig(p)).toThrow('vban.port');
-    fs.unlinkSync(p);
   });
 
   it('rejects invalid vad threshold', () => {
     const p = writeTempConfig('[vad]\nthreshold = 2.0\n');
     expect(() => loadConfig(p)).toThrow('vad.threshold');
-    fs.unlinkSync(p);
   });
 
   it('rejects max_speech_ms <= min_speech_ms', () => {
     const p = writeTempConfig('[vad]\nmin_speech_ms = 5000\nmax_speech_ms = 3000\n');
     expect(() => loadConfig(p)).toThrow('max_speech_ms');
-    fs.unlinkSync(p);
   });
 });
 
@@ -160,19 +163,16 @@ describe('update.check_at_launch', () => {
   it('defaults to on', () => {
     const p = writeTempConfig('[obs]\nhost = "10.0.0.1"\n');
     expect(loadConfig(p).update.check_at_launch).toBe(true);
-    fs.unlinkSync(p);
   });
 
   it('reads the stored value', () => {
     const p = writeTempConfig('[update]\ncheck_at_launch = false\n');
     expect(loadConfig(p).update.check_at_launch).toBe(false);
-    fs.unlinkSync(p);
   });
 
   it('rejects a value that is not a boolean', () => {
     const p = writeTempConfig('[update]\ncheck_at_launch = "no"\n');
     expect(() => loadConfig(p)).toThrow('update.check_at_launch');
-    fs.unlinkSync(p);
   });
 
   it('round-trips through configToToml', () => {
