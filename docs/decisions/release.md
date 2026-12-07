@@ -13,7 +13,7 @@ Closed decisions about how jimaku-translator is built and released, with the alt
 
 ## electron-builder is pinned to a 27 alpha
 
-- **Decision** (2026-11-01, [#123](https://github.com/semnil/jimaku-translator/pull/123)): `electron-builder` is pinned to the exact version `27.0.0-alpha.14`. The only purpose is to clear the Dependabot alert for minimatch (GHSA-g3hv-75wg-m249), which no arrangement of electron-builder 26 cleared.
+- **Decision** (2026-11-01, [#123](https://github.com/semnil/jimaku-translator/pull/123)): `electron-builder` is pinned to one exact `27.0.0-alpha` version, the one in [package.json](../../package.json). The only purpose is to clear the Dependabot alert for minimatch (GHSA-g3hv-75wg-m249), which no arrangement of electron-builder 26 cleared.
 - **Alternatives turned down**:
   - Reporting the alert and leaving it open.
   - Staying on 26 and overriding `minimatch` 9 and 10 to a fixed version: the alert stays open, because the 3.x and 5.x copies remain.

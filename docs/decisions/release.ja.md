@@ -13,7 +13,7 @@ jimaku-translator のビルドとリリースについて閉じた判断と、�
 
 ## electron-builder を 27 の alpha に固定する
 
-- **決定** (2026-11-01、[#123](https://github.com/semnil/jimaku-translator/pull/123)): `electron-builder` を、版 `27.0.0-alpha.14` ちょうどに固定する。目的は、minimatch の Dependabot alert (GHSA-g3hv-75wg-m249) を閉じることだけ。electron-builder 26 のどの組み方でも、この alert は閉じなかった。
+- **決定** (2026-11-01、[#123](https://github.com/semnil/jimaku-translator/pull/123)): `electron-builder` を、`27.0.0-alpha` の版の 1 つちょうどに固定する。その版は [package.json](../../package.json) にある。目的は、minimatch の Dependabot alert (GHSA-g3hv-75wg-m249) を閉じることだけ。electron-builder 26 のどの組み方でも、この alert は閉じなかった。
 - **却下した案**:
   - alert を報告だけして、開いたままにする。
   - 26 に残り、`minimatch` の 9 と 10 を修正版へ上書きする。3.x と 5.x の写しが残るので、alert は開いたままになる。
