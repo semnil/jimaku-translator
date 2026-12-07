@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -37,8 +37,11 @@ const SAMPLE_YML = [
   '',
 ].join('\n');
 
+const tmpDirs: string[] = [];
+
 function tmpDist(yml: string, dmg: Buffer | null): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jt-dmginfo-'));
+  tmpDirs.push(dir);
   fs.writeFileSync(path.join(dir, 'latest-mac.yml'), yml);
   if (dmg) fs.writeFileSync(path.join(dir, DMG), dmg);
   return path.join(dir, 'latest-mac.yml');
@@ -48,6 +51,10 @@ const dmgBytes = Buffer.from('signed and stapled dmg');
 const dmgSha512 = crypto.createHash('sha512').update(dmgBytes).digest('base64');
 
 describe('refresh-dmg-update-info', () => {
+  afterEach(() => {
+    for (const dir of tmpDirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
+  });
+
   it('rewrites the sha512 and size of the dmg entry from the file', () => {
     const p = tmpDist(SAMPLE_YML, dmgBytes);
     const res = run([p]);
