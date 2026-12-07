@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -30,8 +30,11 @@ const SAMPLE_YML = [
   '',
 ].join('\n');
 
+const tmpDirs: string[] = [];
+
 function tmpYml(contents: string): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jt-minsys-'));
+  tmpDirs.push(dir);
   const p = path.join(dir, 'latest-mac.yml');
   fs.writeFileSync(p, contents);
   return p;
@@ -52,6 +55,10 @@ function lt(a: string, b: string): boolean {
 }
 
 describe('set-min-system-version', () => {
+  afterEach(() => {
+    for (const dir of tmpDirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
+  });
+
   it('injects a top-level minimumSystemVersion', () => {
     const p = tmpYml(SAMPLE_YML);
     const res = run([p]);
