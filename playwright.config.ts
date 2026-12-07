@@ -4,8 +4,15 @@ import path from 'node:path';
 import fs from 'node:fs';
 
 const recognitionMode = !!process.env.JT_E2E_RECOGNITION;
+// The E2E server's config and data directory. Playwright loads this file in its
+// main process, which starts the server, and again in each worker. Only the main
+// process makes the directory, and it removes it when it exits.
+const inWorker = process.env.TEST_WORKER_INDEX !== undefined;
 const e2eConfigDir = path.join(os.tmpdir(), `jimaku-e2e-${process.pid}`);
-fs.mkdirSync(e2eConfigDir, { recursive: true });
+if (!inWorker) {
+  fs.mkdirSync(e2eConfigDir, { recursive: true });
+  process.on('exit', () => fs.rmSync(e2eConfigDir, { recursive: true, force: true }));
+}
 
 // The E2E server listens for VBAN on its own port, so audio that OBS sends to
 // the default port (6980) on this machine does not mix into the fixtures.
@@ -49,7 +56,7 @@ if (recognitionMode) {
   serverEnv.JIMAKU_DATA_DIR = e2eConfigDir;
 }
 
-fs.writeFileSync(path.join(e2eConfigDir, 'config.local.toml'), localToml.join('\n'));
+if (!inWorker) fs.writeFileSync(path.join(e2eConfigDir, 'config.local.toml'), localToml.join('\n'));
 
 export default defineConfig({
   testDir: './e2e',
