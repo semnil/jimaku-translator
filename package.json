@@ -43,7 +43,7 @@
     "electron": "^45.7.0",
     "electron-builder": "27.0.0-alpha.17",
     "rcedit": "^5.0.2",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
