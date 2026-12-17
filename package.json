@@ -118,7 +118,8 @@
         "dist/vban/**/*.js",
         "models/**/*",
         "config.toml",
-        "package.json"
+        "package.json",
+        "!**/node_modules/onnxruntime-node/bin/**/{DirectML,dxcompiler}.dll"
       ],
       "extraResources": [
         {
