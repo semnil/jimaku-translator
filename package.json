@@ -93,12 +93,13 @@
         ]
       }
     },
+    "beforePack": "build/third-party-licenses.cjs",
     "afterPack": "build/afterPack.cjs",
     "artifactBuildStarted": "build/win-version-info.cjs",
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "license": "THIRD_PARTY_LICENSES.txt"
+      "license": "dist/THIRD_PARTY_LICENSES.txt"
     },
     "publish": [
       {
@@ -131,7 +132,7 @@
           "to": "config.toml"
         },
         {
-          "from": "THIRD_PARTY_LICENSES.txt",
+          "from": "dist/THIRD_PARTY_LICENSES.txt",
           "to": "THIRD_PARTY_LICENSES.txt"
         }
       ]

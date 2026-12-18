@@ -1,0 +1,2 @@
+(The package and its repository, https://github.com/develar/lazy-val, contain no
+license text. package.json names the MIT license and the author Vladimir Krivosheev.)
