@@ -29,3 +29,4 @@ Closed decisions about how jimaku-translator is built and released, with the alt
 - **Why it waits**: the updater that runs is the installed app's. An installed app older than v1.2.0 updates without asking, so the prompt first appears when an app at v1.2.0, the first release that contains #126, updates to a later release.
 - **What to check then**: on macOS, that the app relaunches into the new version; on Windows, that the installer shows no window of its own and the app relaunches; on both, that no whisper-server process is left after the restart.
 - **Closes when**: the check has been made on the first release published after v1.2.0. A difference from AGENTS.md "auto-update" found there is fixed before the release after that.
+- **Checked so far** (2026-12-19): the operator checked the update from v1.2.0 to v1.2.1 on macOS. Windows has not been checked. The item stays open, and Windows is checked the next time a Windows install at v1.2.0 or later updates.
