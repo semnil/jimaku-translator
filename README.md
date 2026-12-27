@@ -62,9 +62,10 @@ In CLI mode, the same GUI is available from a browser at `http://127.0.0.1:9880/
 OBS microphone → obs-vban filter → VBAN (UDP) → jimaku-translator
   → downmix (stereo→mono)
   → resample (48kHz→16kHz)
-  → RMS gate (skips audio below the threshold to reduce VAD false detections and CPU load)
-  → Silero VAD (speech segment detection; 500ms of pre-speech padding fills in the onset)
-  → speech segment normalization (amplifies RMS to -6 dBFS, +20 dB cap)
+  → measure the audio level (root mean square, RMS)
+  → outside speech, skip frames below the effective threshold to reduce false detections and CPU load
+  → Silero voice activity detection (VAD) keeps up to 500 ms of preceding audio to preserve the start of speech
+  → boost quiet speech toward the target (default −6 dBFS), by at most 20 dB
   → whisper.cpp server (recognition: JA + translation: EN, run sequentially)
     (when binary is set, the app starts/stops whisper-server automatically)
   → OBS WebSocket → text source update
@@ -133,7 +134,7 @@ min_speech_ms = 500         # Minimum speech length (ms)
 max_speech_ms = 10000       # Maximum chunk length (ms)
 
 [audio]
-rms_gate_db = -60           # RMS gate (dBFS). Audio below this is not passed to VAD. Range -90 to -30
+rms_gate_db = -60           # Base RMS threshold outside active speech (dBFS). Range -90 to -30
 normalize_target_dbfs = -6  # Target RMS (dBFS) for normalizing speech segments. 0 = disabled; hidden in the GUI
 
 [ui]
@@ -176,7 +177,7 @@ check_at_launch = true      # check for a new version once the window has opened
 - If the start of speech is cut off, lower the Silero VAD `Threshold` (to about 0.3). False positives increase, though
 - In internal quality checks, the `medium` model is practically sufficient for both Japanese recognition and English translation. Whether moving up to `large-v3` is needed depends on the use (consider it only when the accuracy of proper nouns has top priority, such as for broadcasting or streaming)
 - In a noisy environment, place the noise suppression filter on the OBS side before the VBAN Output filter
-- After VAD emits speech, it is automatically normalized to -6 dBFS before being sent to Whisper, so no gain adjustment is needed (the normalization target can be adjusted with `[audio] normalize_target_dbfs` in `config.local.toml`)
+- Before sending speech to Whisper, the app can raise its level by up to 20 dB. It leaves louder segments unchanged. Set `[audio] normalize_target_dbfs` in `config.local.toml` to change the target (default −6 dBFS) or set it to 0 to disable the boost.
 
 ## Development
 

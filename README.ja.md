@@ -40,7 +40,7 @@ macOS のみ、事前に Homebrew が必要。未インストールの場合は 
    - **モデル**: 用途に合うモデルを選び「ダウンロード」(推奨: `large-v3-turbo-q5_0` は高速、`large-v3` は高精度で翻訳対応)
 3. **OBS WebSocket** セクションで接続先ホスト/ポート/パスワードを入力し「再接続」
 4. **日本語テキストソース** / **英語テキストソース** のドロップダウンで OBS 側に作成したテキストソースを選択
-5. 「保存」を押して設定を保存。変更は即時反映される (Whisper のバイナリ/モデル変更のみ再起動が必要)
+5. 「保存」を押して設定を保存。変更は即時反映される (Whisper のバイナリー/モデル変更のみ再起動が必要)
 
 ## GUI
 
@@ -48,13 +48,13 @@ macOS のみ、事前に Homebrew が必要。未インストールの場合は 
 
 - **ステータスパネル**: 入力受信状態、OBS 接続状態 (OBS への送信が `clearDelay` で滞留している間は「OBS 送信待ち: N」を併記)、Whisper サーバー状態をリアルタイム表示
 - **認識結果**: 直近の日本語認識・英語翻訳を表示。Whisper から結果を受け取った時点で更新されるため、OBS 切断中や `clearDelay` で OBS への送信が遅延している間も認識結果を確認できる。緑の左サイドバーは **直近に送信処理を完了したメッセージ 1 件** に付き (成功・失敗・OBS 切断時のスキップを含む)、queue が進むたびに位置が移動する
-- **設定フォーム**: 全設定項目を GUI で編集し `config.local.toml` に保存。保存時に即時反映される (Whisper のバイナリ/モデル変更のみ再起動が必要)。OBS テキストソースはドロップダウンで候補を選択可能。Whisper のバイナリ/モデルはドロップダウンから選択してワンクリックでダウンロード可能
+- **設定フォーム**: 全設定項目を GUI で編集し `config.local.toml` に保存。保存時に即時反映される (Whisper のバイナリー/モデル変更のみ再起動が必要)。OBS テキストソースはドロップダウンで候補を選択可能。Whisper のバイナリー/モデルはドロップダウンから選択してワンクリックでダウンロード可能
 - **入力レベルメーター**: 入力音声の RMS レベルをリアルタイム表示 (dBFS)。RMS ゲート閾値との直接比較が可能
 - **音声キャプチャ**: Capture 5s WAV ボタンで 16kHz mono WAV をダウンロード
 - **ログ**: パイプラインのログをリアルタイム表示
 - **アプリの設定**: Status 見出しの横の歯車ボタンで、実行中のバージョン・**起動時に確認** (`config.local.toml` の `[update] check_at_launch` に保存)・**今すぐ確認** を持つダイアログを開く。CLI モードと開発モードでは「インストールしたアプリでのみ使えます。」と表示する
 
-CLI モードでも `http://127.0.0.1:9880/` でブラウザから同じ GUI にアクセスできる。
+CLI モードでも `http://127.0.0.1:9880/` でブラウザーから同じ GUI にアクセスできる。
 
 ## 動作の流れ
 
@@ -62,9 +62,10 @@ CLI モードでも `http://127.0.0.1:9880/` でブラウザから同じ GUI に
 OBS マイク → obs-vban フィルター → VBAN (UDP) → jimaku-translator
   → ダウンミックス (stereo→mono)
   → リサンプル (48kHz→16kHz)
-  → RMS ゲート (閾値未満はスキップして VAD 誤検出とCPU負荷を抑制)
-  → Silero VAD (発話区間検出、500ms の pre-speech padding で立ち上がり補完)
-  → 発話セグメント正規化 (RMS を -6 dBFS に増幅、+20 dB キャップ)
+  → 音声のレベルを二乗平均平方根 (RMS) で測る
+  → 発話中を除き、判定に使うしきい値より小さい音を省いて誤検出と CPU 負荷を抑える
+  → Silero で発話区間を検出 (VAD)。話し始めが欠けないように検出前の音声を最大 500 ミリ秒含める
+  → 小さい声を目標値 (初期値 −6 dBFS) に近づける。増幅は最大 20 dB
   → whisper.cpp server (認識: JA + 翻訳: EN を逐次実行)
     (binary 設定時はアプリが whisper-server を自動起動/停止)
   → OBS WebSocket → テキストソース更新
@@ -81,7 +82,7 @@ Electron アプリはユーザーデータディレクトリにランタイム�
 |--------|------|
 | ローカル設定 | `%APPDATA%/jimaku-translator/config.local.toml` |
 | ウインドウ状態 | `%APPDATA%/jimaku-translator/window-state.json` |
-| Whisper バイナリ | `%APPDATA%/jimaku-translator/whisper/bin/<variant>/Release/` |
+| Whisper バイナリー | `%APPDATA%/jimaku-translator/whisper/bin/<variant>/Release/` |
 | Whisper モデル | `%APPDATA%/jimaku-translator/whisper/models/` |
 | チェックサム | `%APPDATA%/jimaku-translator/whisper/models/*.sha256` |
 
@@ -91,7 +92,7 @@ Electron アプリはユーザーデータディレクトリにランタイム�
 |--------|------|
 | ローカル設定 | `~/Library/Application Support/jimaku-translator/config.local.toml` |
 | ウインドウ状態 | `~/Library/Application Support/jimaku-translator/window-state.json` |
-| Whisper バイナリ | `/opt/homebrew/bin/whisper-server` (Homebrew 管理) |
+| Whisper バイナリー | `/opt/homebrew/bin/whisper-server` (Homebrew 管理) |
 | Whisper モデル | `~/Library/Application Support/jimaku-translator/whisper/models/` |
 | チェックサム | `~/Library/Application Support/jimaku-translator/whisper/models/*.sha256` |
 
@@ -117,7 +118,7 @@ cc_language = "en"          # CC の言語 ("en" or "ja")
 
 [whisper]
 server = "http://127.0.0.1:8080"  # managed process 使用時は自動割り当て
-binary = ""                     # whisper-server バイナリパス (空 = 手動管理)
+binary = ""                     # whisper-server バイナリーパス (空 = 手動管理)
 model = ""                      # GGML モデルパス (binary 設定時は必須)
 binary_variant = ""             # GUI で選択したバリアント ID (自動解決用)
 model_name = ""                 # GUI で選択したモデル ID (自動解決用)
@@ -133,7 +134,7 @@ min_speech_ms = 500         # 最小発話長 (ms)
 max_speech_ms = 10000       # 最大チャンク長 (ms)
 
 [audio]
-rms_gate_db = -60           # RMS ゲート (dBFS)。これ未満は VAD に渡さない。範囲 -90 〜 -30
+rms_gate_db = -60           # 発話中以外に使う RMS の基準しきい値 (dBFS)。範囲 -90 〜 -30
 normalize_target_dbfs = -6  # 発話セグメントを正規化する目標 RMS (dBFS)。0 = 無効、GUI 非表示
 
 [ui]
@@ -176,7 +177,7 @@ check_at_launch = true      # ウィンドウが開いたら新バージョン�
 - 発話先頭が欠ける場合は Silero VAD の `しきい値` を下げる (0.3 程度)。ただし false positive 増加
 - 内部品質検証では `medium` モデルで日本語認識・英訳ともに実用十分。`large-v3` への引き上げが必要かは用途次第 (放送・配信等で固有名詞精度を最優先する場合のみ検討)
 - ノイズが多い環境では OBS 側のノイズ除去フィルターを VBAN Output フィルターより前に配置
-- VAD が speech を emit した後は自動で -6 dBFS まで正規化して Whisper に送られるため、ゲイン調整は不要 (正規化ターゲットは `config.local.toml` の `[audio] normalize_target_dbfs` で調整可能)
+- Whisper に渡す前に、小さい声を最大 20 dB 増幅する。目標値以上の音声はそのまま渡す。目標値 (初期値 −6 dBFS) は `config.local.toml` の `[audio] normalize_target_dbfs` で変更でき、0 にすると増幅を無効にできる。
 
 ## 開発
 
