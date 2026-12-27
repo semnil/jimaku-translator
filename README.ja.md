@@ -36,7 +36,7 @@ macOS のみ、事前に Homebrew が必要。未インストールの場合は 
 
 1. インストーラーから jimaku-translator をインストールして起動
 2. 設定フォームの **Whisper** セクションで:
-   - **バイナリ**: 自分の環境に合うバリアントを選び「ダウンロード」(macOS は `brew install whisper-cpp` が自動実行される。Windows は CPU / CUDA から選択)
+   - **バイナリー**: 自分の環境に合うバリアントを選び「ダウンロード」(macOS は `brew install whisper-cpp` が自動実行される。Windows は CPU / CUDA から選択)
    - **モデル**: 用途に合うモデルを選び「ダウンロード」(推奨: `large-v3-turbo-q5_0` は高速、`large-v3` は高精度で翻訳対応)
 3. **OBS WebSocket** セクションで接続先ホスト/ポート/パスワードを入力し「再接続」
 4. **日本語テキストソース** / **英語テキストソース** のドロップダウンで OBS 側に作成したテキストソースを選択
