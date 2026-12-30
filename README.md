@@ -159,12 +159,12 @@ check_at_launch = true      # check for a new version once the window has opened
 ### Whisper recognition is slow
 - The `large-v3` model has a latency of about 1-3 seconds on an M5 Mac
 - If you need speed, switch to `large-v3-turbo-q5_0` (574 MB)
-- Specialized for Japanese: `kotoba-bilingual-q5_0` (538 MB, supports translation) or `kotoba-v2.2-q5_0` (538 MB, JA only)
+- Specialized for Japanese: `kotoba-bilingual-q5_0` or `kotoba-v2.2-q5_0` (538 MB each, JA only)
 - Windows: if you have a CUDA-capable GPU, download the CUDA variant from the Whisper section of the GUI
 - macOS: the Homebrew build enables GPU acceleration automatically with Core ML / Metal
 
 ### The translation is empty / not translated into English
-- The `large-v3-turbo` family, the `kotoba` family, and `anime-whisper` do not support translation (they are based on distil-whisper and do not keep the translation task)
+- The `large-v3-turbo` family, the `kotoba` family, and `anime-whisper` are used for Japanese only: the app does not translate with them
 - If you need translation, use an original Whisper model such as `large-v3`, `medium`, `small`, or `base`
 
 ### The inference queue builds up
