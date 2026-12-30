@@ -159,12 +159,12 @@ check_at_launch = true      # ウィンドウが開いたら新バージョン�
 ### Whisper の認識が遅い
 - `large-v3` モデルは M5 Mac で 1-3 秒程度のレイテンシ
 - 速度が必要な場合は `large-v3-turbo-q5_0` (574 MB) に変更
-- 日本語特化: `kotoba-bilingual-q5_0` (538 MB, 翻訳対応) または `kotoba-v2.2-q5_0` (538 MB, JA のみ)
+- 日本語特化: `kotoba-bilingual-q5_0` または `kotoba-v2.2-q5_0` (どちらも 538 MB、JA のみ)
 - Windows: CUDA 対応 GPU がある場合は GUI の Whisper セクションから CUDA バリアントをダウンロード
 - macOS: Homebrew 版は Core ML / Metal で自動的に GPU アクセラレーションが有効
 
 ### 翻訳が空になる / 英語に翻訳されない
-- `large-v3-turbo` 系、`kotoba` 系、`anime-whisper` は翻訳非対応 (distil-whisper ベースで翻訳タスク未保持)
+- `large-v3-turbo` 系、`kotoba` 系、`anime-whisper` は日本語の認識だけに使う (アプリはこれらのモデルでは翻訳しない)
 - 翻訳が必要な場合は `large-v3`, `medium`, `small`, `base` 等のオリジナル Whisper モデルを使用
 
 ### 推論キューが溜まる

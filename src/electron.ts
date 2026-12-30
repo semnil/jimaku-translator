@@ -154,7 +154,7 @@ if (!gotLock) {
 }
 
 // Set data dirs for managed downloads and local config.
-// JIMAKU_DATA_DIR pins the shared root so the CLI computes the same path.
+// CLI mode does not set JIMAKU_DATA_DIR and uses the default root of getJimakuDataRoot().
 process.env.JIMAKU_DATA_DIR = app.getPath('userData');
 process.env.VBAN_LOCAL_CONFIG_DIR = app.getPath('userData');
 migrateLegacyDataIfNeeded();

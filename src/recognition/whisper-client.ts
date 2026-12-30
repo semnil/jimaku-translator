@@ -79,7 +79,7 @@ export class WhisperClient {
   /**
    * Run transcribe (JA) then translate (EN) sequentially.
    * whisper.cpp server is single-threaded; parallel requests cause corruption.
-   * If translate is disabled (turbo models), skips the translate step.
+   * If translate is disabled (a model whose canTranslate is false), skips the translate step.
    */
   async transcribeAndTranslate(
     pcm16k: Int16Array,

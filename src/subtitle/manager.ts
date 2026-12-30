@@ -49,8 +49,8 @@ export class SubtitleManager extends EventEmitter<{
    * Display subtitle text. Enforces clearDelay between successive updates:
    * if the previous subtitle has not yet reached its scheduled clear time,
    * the new content is enqueued and dispatched in FIFO order, each separated
-   * by clearDelay. Every call is preserved (no coalescing); the queue is
-   * bounded only by upstream backpressure.
+   * by clearDelay. Every call is preserved (no coalescing); the queue has no
+   * limit of its own, and clear() empties it.
    *
    * @param seq optional sequence number forwarded to the 'displayed' event
    *            so callers can correlate dispatches with their source records
