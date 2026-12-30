@@ -25,7 +25,7 @@ export interface ModelInfo {
   filename: string;
   sizeBytes: number;
   url: string;
-  /** Whether this model supports the translate task (JA→EN). Turbo models do not. */
+  /** Whether the app runs the translate step (JA→EN) with this model. False for the turbo and kotoba families and anime-whisper. */
   canTranslate: boolean;
 }
 
@@ -179,10 +179,10 @@ export const MODEL_REGISTRY: ModelInfo[] = [
 // --- Data directory ---
 
 /**
- * Root data directory shared by Electron and CLI.
- * Matches Electron's `app.getPath('userData')` for the "Jimaku Translator"
- * product so the CLI and the packaged app see the same downloaded models.
- * Override with `JIMAKU_DATA_DIR` (Electron sets this explicitly).
+ * Root data directory.
+ * `JIMAKU_DATA_DIR` when it is set, otherwise a per-platform default. Electron
+ * sets it to `app.getPath('userData')`, a different folder from the default:
+ * `jimaku-translator` (the package.json `name`), not `Jimaku Translator`.
  */
 export function getJimakuDataRoot(): string {
   const env = process.env.JIMAKU_DATA_DIR;
@@ -207,8 +207,9 @@ export function getWhisperDataDir(): string {
 }
 
 /**
- * One-shot migration from the v1.0.x layout (~/.jimaku-translator/whisper)
- * to the unified data root. Call once at process startup. Symlinks the legacy
+ * One-shot migration to `whisper` under the data root (getJimakuDataRoot), from
+ * the v1.0.x layout (~/.jimaku-translator/whisper) or else the Electron app's
+ * folder. Call once at process startup. Symlinks the legacy
  * dir into the new location so existing downloads remain the single source of
  * truth; falls back to a recursive copy if symlinks are unavailable (Windows
  * without dev mode).
@@ -223,7 +224,7 @@ export function migrateLegacyDataIfNeeded(): void {
     path.join(home, '.jimaku-translator', 'whisper'),
   ];
   if (process.platform === 'darwin') {
-    // Electron's product-name lowercased fallback used by older builds
+    // The Electron app's userData folder
     candidates.push(path.join(home, 'Library', 'Application Support', 'jimaku-translator', 'whisper'));
   }
   if (process.platform === 'win32') {
