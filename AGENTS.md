@@ -8,7 +8,7 @@ jimaku-translator — a real-time subtitle system for OBS. An Electron applicati
 
 See `package.json` for the version of each package.
 
-- Node.js 22.12+, TypeScript, CJS (CommonJS output)
+- Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`, TypeScript, CJS (CommonJS output)
 - Electron (GUI window + packaging)
 - obs-websocket-js (OBS WebSocket v5 client)
 - onnxruntime-node (Silero VAD)
